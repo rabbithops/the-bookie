@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
-package-lock.json
+# NOTE: package-lock.json is intentionally TRACKED. Ignoring it made CI builds
+# non-reproducible: Railway ran `npm install` with no lockfile and resolved newer
+# @types/express than local, which broke the build with a TS2345 that did not
+# reproduce on a developer machine.
 yarn.lock
 pnpm-lock.yaml
 

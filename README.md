@@ -5,9 +5,10 @@ The Bookie - A Discord bot that tracks community sports bets, automatically reso
 ## Features
 
 - 🎯 **Easy Bet Creation** - Interactive slash commands with live odds from The Odds API
+- 🎭 **NFL Player Props** - Bet Over/Under on 16 player markets, settled automatically via ESPN
 - 🤖 **Auto-Resolution** - Automatically checks game results every 30 minutes and settles bets
 - 📊 **Stats & Leaderboards** - Track win rates, profit/loss, streaks, and compete with friends
-- 💰 **Virtual Currency** - Track bets using "Units" (customizable starting balance per server)
+- 💰 **Virtual Currency** - Track bets using "Units" with a global balance that follows you across servers
 - 🏈 **Multi-Sport Support** - NFL, NBA, MLB, NHL, NCAA Football, NCAA Basketball
 - 🐑 **Tail & Fade System** - React with 👍 to copy bets or 👎 to bet against others
 - 💬 **Bet Threads** - Automatic discussion threads for each bet
@@ -37,7 +38,7 @@ The Bookie - A Discord bot that tracks community sports bets, automatically reso
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/the-bookie.git
+git clone https://github.com/rabbithops/the-bookie.git
 cd the-bookie
 ```
 
@@ -72,6 +73,17 @@ ODDS_API_KEY=your_odds_api_key
 STARTING_UNITS=1000
 ```
 
+Optional variables for the admin dashboard and broadcasting:
+
+```env
+API_PORT=3001
+JWT_SECRET=your_random_secret_key_here
+BOT_OWNER_DISCORD_ID=your_discord_user_id  # comma-separated for multiple admins
+WEBSITE_URL=http://localhost:4321
+```
+
+See `.env.example` for the full list.
+
 ## Discord Bot Setup
 
 1. Go to [Discord Developer Portal](https://discord.com/developers/applications)
@@ -104,12 +116,29 @@ STARTING_UNITS=1000
 - **Interactive Mode:** Select from live games with real-time odds
   - Choose sport (NFL, NBA, MLB, NHL, NCAA Football, NCAA Basketball)
   - Select game from upcoming matchups
-  - Pick bet type (Spread, Moneyline, Total)
+  - Pick bet type (Spread, Moneyline, Total, Player Props)
   - Choose your pick
   - Set stake amount
+- **Player Props Mode:** (NFL only)
+  - Select a player from those with available props
+  - Choose a prop line (16 markets supported)
+  - Pick Over or Under
+  - Set stake amount
+  - Settled automatically from ESPN boxscore stats
 - **Manual Mode:** Enter custom matchup, pick, and odds
-  - Useful for prop bets or when odds aren't available
+  - Useful for custom bets or when odds aren't available
   - Example: `/bet sport:NFL stake:50 matchup:"Chiefs vs Bills" pick:"Chiefs -3.5" odds:-110`
+
+### Supported Player Prop Markets (NFL)
+
+| Passing | Rushing | Receiving | Other |
+|---|---|---|---|
+| Passing Yards | Rushing Yards | Receptions | Touchdowns (total) |
+| Passing TDs | Rush Attempts | Receiving Yards | Kicking Points |
+| Completions | Longest Rush | Longest Reception | Field Goals Made |
+| Pass Attempts | | | Tackles + Assists |
+| Interceptions Thrown | | | Sacks |
+| | | | Defensive INTs |
 
 **`/cancel`** - Cancel a pending bet
 - Refunds your stake for bets that haven't started yet
@@ -163,11 +192,11 @@ STARTING_UNITS=1000
 **`/weeklyrecap`** - Trigger weekly recap manually (Admin only)
 - Generates and posts the weekly betting summary
 - Shows top winners, biggest losers, and server stats
-- Normally runs automatically every Sunday at 8 PM UTC
+- Normally runs automatically every Sunday at 11:45 PM EST
 
 ## Automatic Features
 
-### Weekly Recaps (Sundays at 8 PM UTC)
+### Weekly Recaps (Sundays at 11:45 PM EST)
 - 🏆 Top 3 winners with profit and roasts
 - 💀 Bottom 3 losers with losses and roasts
 - 💰 Biggest win of the week
@@ -227,7 +256,9 @@ npm run db:generate
 ```
 the-bookie/
 ├── src/
-│   ├── commands/       # Slash command handlers
+│   ├── api/              # Admin dashboard REST API
+│   │   └── server.ts
+│   ├── commands/         # Slash command handlers
 │   │   ├── bet.ts
 │   │   ├── balance.ts
 │   │   ├── record.ts
@@ -236,20 +267,24 @@ the-bookie/
 │   │   ├── cancel.ts
 │   │   ├── checkresults.ts
 │   │   ├── settle.ts
+│   │   ├── broadcast.ts
 │   │   └── weeklyrecap.ts
-│   ├── events/         # Discord event handlers
+│   ├── events/           # Discord event handlers
 │   │   ├── ready.ts
 │   │   ├── interactionCreate.ts
 │   │   ├── messageReactionAdd.ts
 │   │   └── guildCreate.ts
-│   ├── services/       # Business logic
+│   ├── services/         # Business logic
 │   │   ├── betService.ts
 │   │   ├── oddsService.ts
+│   │   ├── espnService.ts    # ESPN boxscore prop settlement
 │   │   └── resultService.ts
-│   ├── jobs/           # Scheduled tasks
+│   ├── jobs/             # Scheduled tasks
 │   │   ├── checkResults.ts
 │   │   └── weeklyRecap.ts
-│   ├── utils/          # Helper functions
+│   ├── scripts/          # One-off maintenance scripts
+│   │   └── migrateToGlobalBalance.ts
+│   ├── utils/            # Helper functions
 │   │   ├── config.ts
 │   │   ├── database.ts
 │   │   ├── embedBuilder.ts
@@ -257,11 +292,11 @@ the-bookie/
 │   │   ├── gameCache.ts
 │   │   ├── threadManager.ts
 │   │   └── constants.ts
-│   ├── types/          # TypeScript types
+│   ├── types/            # TypeScript types
 │   │   └── index.ts
-│   └── index.ts        # Entry point
+│   └── index.ts          # Entry point
 ├── prisma/
-│   └── schema.prisma   # Database schema
+│   └── schema.prisma     # Database schema
 └── package.json
 ```
 
@@ -281,6 +316,17 @@ The bot implements intelligent caching to minimize API calls:
 - Scores cached for 10 minutes
 - Automatic cache clearing every 6 hours
 - Pre-fetches scores by sport to batch API calls
+- Player props fetched in a single per-event call (The Odds API only charges for markets that return data)
+- ESPN boxscore stats cached per game for prop settlement
+- Pending bets for games that haven't started are skipped with **zero API calls** (`gameTime` guard)
+
+## Releases
+
+See the [Releases page](https://github.com/rabbithops/the-bookie/releases) for downloads and changelogs, or read the notes in this repo:
+
+- [v1.3.0](RELEASE_NOTES_v1.3.0.md) — Player Props & Global Balances
+- [v1.2.0](RELEASE_NOTES_v1.2.0.md) — Feature Expansion & UX Improvements
+- [v1.1.0](RELEASE_NOTES_v1.1.0.md) — Odds API Optimization
 
 ## Contributing
 
@@ -299,12 +345,13 @@ MIT License - see LICENSE file for details
 ## Support
 
 For issues and questions:
-- Open an issue on GitHub
-- Check existing documentation in the `/docs` folder
+- Open an issue on [GitHub](https://github.com/rabbithops/the-bookie/issues)
+- Check the setup and feature guides in this repo (`SETUP.md`, `LIVE_BETTING_GUIDE.md`, `TAIL_FADE_GUIDE.md`)
 - Contact the maintainers
 
 ## Acknowledgments
 
-- Sports data provided by [The Odds API](https://the-odds-api.com)
+- Sports odds data provided by [The Odds API](https://the-odds-api.com)
+- Player prop settlement powered by ESPN's public boxscore API
 - Built with [Discord.js](https://discord.js.org)
 - Database powered by [Prisma](https://www.prisma.io)

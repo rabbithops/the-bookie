@@ -85,4 +85,4 @@ No breaking changes. All existing functionality remains intact.
 
 ---
 
-**Full Changelog**: [v1.1.0...v1.2.0](https://github.com/rabbithops/thebookie/compare/v1.1.0...v1.2.0)
+**Full Changelog**: [v1.1.0...v1.2.0](https://github.com/rabbithops/the-bookie/compare/v1.1.0...v1.2.0)

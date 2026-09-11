@@ -20,7 +20,7 @@ This release focuses on optimizing API calls to The Odds API, resulting in signi
 
 ### Technical Details
 
-See [ODDS_API_OPTIMIZATION.md](https://github.com/rabbithops/thebookie/blob/master/ODDS_API_OPTIMIZATION.md) for comprehensive documentation including:
+See [ODDS_API_OPTIMIZATION.md](https://github.com/rabbithops/the-bookie/blob/main/ODDS_API_OPTIMIZATION.md) for comprehensive documentation including:
 - Detailed problem analysis
 - Cache configuration
 - Monitoring recommendations

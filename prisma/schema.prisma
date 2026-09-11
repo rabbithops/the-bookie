@@ -63,10 +63,15 @@ model Bet {
   // Game details
   sport     String    // NFL, NBA, MLB, NHL
   gameId    String    // External API game ID
+  gameTime  DateTime? // Scheduled kickoff (lets the result checker skip unstarted games with zero API calls)
   matchup   String    // "Chiefs vs Bills"
   pick      String    // "Chiefs -3.5" or "Over 47.5"
   odds      Float     // -110, +150, etc. (American odds)
   stake     Float     // Units wagered
+  
+  // Player prop fields (NFL only for now)
+  playerName  String?   // e.g. "Patrick Mahomes"
+  propMarket  String?   // e.g. "player_pass_yds"
   
   // Result tracking
   status    BetStatus @default(PENDING)
@@ -154,3 +159,4 @@ model Announcement {
   @@index([createdBy])
   @@index([createdAt])
 }
+
