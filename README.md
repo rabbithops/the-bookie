@@ -2,6 +2,19 @@
 
 The Bookie - A Discord bot that tracks community sports bets, automatically resolves outcomes, and maintains user statistics with a healthy dose of trash talk.
 
+> ### 📦 About this repository
+>
+> This is the **public** home of The Bookie — documentation, release notes,
+> the database schema, and [releases](https://github.com/rabbithops/the-bookie/releases).
+>
+> The bot runs as a hosted service, so the easiest way to use it is to
+> **[add it to your Discord server](https://thebookie.bot)** — no setup required.
+>
+> The application source code is not published here. Everything else — the
+> docs, guides, Prisma schema, and configuration templates — is available
+> under the MIT License. Found a bug or want a feature?
+> [Open an issue](https://github.com/rabbithops/the-bookie/issues).
+
 ## Features
 
 - 🎯 **Easy Bet Creation** - Interactive slash commands with live odds from The Odds API
@@ -330,13 +343,17 @@ See the [Releases page](https://github.com/rabbithops/the-bookie/releases) for d
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+The application source is not published in this repository, so contributions
+come in the form of **issues** rather than pull requests. Both are very welcome:
 
-### Development Guidelines
-- Follow TypeScript best practices
-- Add JSDoc comments for public functions
-- Test commands thoroughly before submitting
-- Update documentation for new features
+- 🐛 **Bug reports** — include the command you ran, what happened, and what
+  you expected. Screenshots of the Discord embed help a lot.
+- ✨ **Feature requests** — new sports, bet types, prop markets, or recap flavours.
+- 📝 **Documentation fixes** — the guides in this repo are public, so
+  corrections and clarifications can be submitted as pull requests.
+
+Please check the [existing issues](https://github.com/rabbithops/the-bookie/issues)
+before opening a new one.
 
 ## License
 
