@@ -135,3 +135,22 @@ enum GameStatus {
   POSTPONED
   CANCELLED
 }
+
+model Announcement {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  color       String?  // Hex color for embed
+  fields      Json?    // Array of embed fields {name, value, inline}
+  thumbnail   String?  // URL to thumbnail image
+  image       String?  // URL to main image
+  footer      String?  // Footer text
+  
+  createdBy   String   // Discord user ID of creator
+  createdAt   DateTime @default(now())
+  sentAt      DateTime @default(now())
+  serverCount Int?     // Number of servers that received it
+  
+  @@index([createdBy])
+  @@index([createdAt])
+}
