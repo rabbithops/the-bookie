@@ -1,0 +1,137 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String   @id @default(uuid())
+  discordId          String   @unique
+  username           String
+  units              Float    @default(1000.0)
+  bets               Bet[]
+  
+  // Streak tracking
+  currentStreak      Int      @default(0)  // Positive for wins, negative for losses
+  longestWinStreak   Int      @default(0)
+  longestLoseStreak  Int      @default(0)
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([discordId])
+}
+
+model ServerUser {
+  id                 String   @id @default(uuid())
+  discordId          String   // User's Discord ID
+  serverId           String   // Server's Discord ID
+  username           String
+  units              Float    @default(1000.0)
+  
+  // Streak tracking per server
+  currentStreak      Int      @default(0)  // Positive for wins, negative for losses
+  longestWinStreak   Int      @default(0)
+  longestLoseStreak  Int      @default(0)
+  
+  bets               Bet[]
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([discordId, serverId]) // One balance per user per server
+  @@index([discordId])
+  @@index([serverId])
+}
+
+model Bet {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Server-specific tracking
+  serverId       String?
+  serverUserId   String?
+  serverUser     ServerUser? @relation(fields: [serverUserId], references: [id], onDelete: Cascade)
+  
+  // Game details
+  sport     String    // NFL, NBA, MLB, NHL
+  gameId    String    // External API game ID
+  matchup   String    // "Chiefs vs Bills"
+  pick      String    // "Chiefs -3.5" or "Over 47.5"
+  odds      Float     // -110, +150, etc. (American odds)
+  stake     Float     // Units wagered
+  
+  // Result tracking
+  status    BetStatus @default(PENDING)
+  result    String?   // Final score/outcome description
+  profit    Float?    // Calculated payout (positive for win, negative for loss)
+  
+  // Discord message tracking
+  messageId String?   @unique
+  channelId String?
+  threadId  String?   // Discord thread ID for discussion
+  
+  // Tail/Fade tracking
+  tailedBy  String[]  @default([])  // Discord user IDs who tailed
+  fadedBy   String[]  @default([])  // Discord user IDs who faded
+  
+  // Timestamps
+  createdAt DateTime  @default(now())
+  settledAt DateTime?
+  
+  @@index([userId])
+  @@index([gameId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Game {
+  id          String     @id // API game ID
+  sport       String
+  homeTeam    String
+  awayTeam    String
+  startTime   DateTime
+  status      GameStatus @default(SCHEDULED)
+  homeScore   Int?
+  awayScore   Int?
+  lastChecked DateTime   @default(now())
+  
+  @@index([sport])
+  @@index([status])
+  @@index([startTime])
+}
+
+model ServerConfig {
+  id              String   @id @default(uuid())
+  serverId        String   @unique
+  betChannelId    String?
+  startingUnits   Float    @default(1000.0)
+  allowedRoles    String[] // Array of role IDs that can place bets
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([serverId])
+}
+
+enum BetStatus {
+  PENDING
+  WON
+  LOST
+  PUSH
+  CANCELLED
+}
+
+enum GameStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  POSTPONED
+  CANCELLED
+}
