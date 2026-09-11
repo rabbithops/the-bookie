@@ -1,3 +1,5 @@
+![The Bookie](social-preview.png)
+
 # The Bookie Discord Bot
 
 The Bookie - A Discord bot that tracks community sports bets, automatically resolves outcomes, and maintains user statistics with a healthy dose of trash talk.
