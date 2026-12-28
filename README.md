@@ -49,7 +49,8 @@ That's the whole system.
 
 ## What's new
 
-- [v1.3.0 — Player Props & Global Balances](https://github.com/rabbithops/the-bookie/releases/tag/v1.3.0) — **latest**
+- [v1.4.0 — Seasonal Copy, Bankroll Reload & Telemetry](https://github.com/rabbithops/the-bookie/releases/tag/v1.4.0) — **latest**
+- [v1.3.0 — Player Props & Global Balances](https://github.com/rabbithops/the-bookie/releases/tag/v1.3.0)
 - [v1.2.0 — Feature Expansion & UX Improvements](https://github.com/rabbithops/the-bookie/releases/tag/v1.2.0)
 - [v1.1.0 — Odds API Optimization](https://github.com/rabbithops/the-bookie/releases/tag/v1.1.0)
 
