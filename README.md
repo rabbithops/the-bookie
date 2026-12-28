@@ -33,12 +33,12 @@ Everyone starts with 1,000 units. Nobody ever loses real money.
 | `/bet` | Place a bet — interactive picker with live odds, player props, or manual entry |
 | `/balance` | Your units, units at risk, and net profit |
 | `/record` | Your W-L-P, win rate, and current streak |
-| `/history` | Your recent bets, filterable by sport or status |
-| `/leaderboard` | Server rankings by profit, win rate, or volume |
-| `/cancel` | Refund a bet before its game starts |
+| `/history` | Your recent bets, or another user's |
+| `/leaderboard` | Server rankings by profit |
+| `/reload` | Bail out when you're broke — once every 7 days |
 
-Server admins also get `/checkresults`, `/settle`, `/weeklyrecap`, and
-`/broadcast` for keeping things honest (and for announcements).
+Server admins also get `/checkresults`, `/settle`, `/cancel`, `/weeklyrecap`,
+and `/broadcast` for keeping things honest (and for announcements).
 
 ## Tail & fade
 
